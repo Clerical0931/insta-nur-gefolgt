@@ -1,22 +1,35 @@
 # Insta nur Gefolgt
 
-Ziel: Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und Stories der Konten sieht, denen man folgt.
+Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und Stories der Konten sieht, denen man folgt.
 
-- Die Startseite zeigt immer den „Gefolgt“-Feed.
-- Reels-Feed und Entdecken sind gesperrt. Einzelne Reels und Beiträge, die dir jemand schickt, bleiben erlaubt.
-- Die Suche bleibt, das Raster mit fremden Inhalten darunter wird ausgeblendet.
-- Werbung und Vorschläge werden ausgeblendet.
+**Aktueller Stand: Version 1.0.0 des Filter-Skripts.** Grundlage ist der Diagnose-Bericht vom 28.11.2026 (iPhone, Safari, deutsche Oberfläche).
 
-**Aktueller Stand: Phase 2 – Diagnose.** Das eigentliche Filter-Skript entsteht, sobald der Diagnose-Bericht vorliegt.
+## Was das Filter-Skript macht
+
+| Bereich | Verhalten |
+|---|---|
+| Startseite | Öffnet immer den **„Gefolgt“-Feed** (`/?variant=following`). Ein Tipp auf „Startseite“ oder „Zurück“ bleibt dort und scrollt nach oben. |
+| Werbung | Beiträge mit „Anzeige“ oder „Gesponsert“ und Beiträge mit Werbelinks werden ausgeblendet. |
+| Vorschläge | Beiträge mit „Vorgeschlagen …“ und Blöcke wie „Vorschläge für dich“ werden ausgeblendet. |
+| Reels | Der Reels-Tab unten ist weg, der Reels-Feed ist gesperrt. Ein Reel, das dir jemand schickt, kannst du ansehen. Weiterwischen zu fremden Reels geht nicht. |
+| Entdecken | Das Suchfeld bleibt, das Raster mit fremden Beiträgen ist ausgeblendet. Suchergebnisse (Konten) bleiben sichtbar. |
+| Hashtag-, Orts- und Stichwortseiten | Gesperrt, weil sie nur aus fremden Beiträgen bestehen. |
+| Leiste „App verwenden“ | Ausgeblendet. |
+| Werbe-Stories | Werden automatisch übersprungen (**experimentell**, noch nicht am echten Instagram geprüft). |
+
+Gesperrte Links zeigen kurz einen Hinweis „Gesperrt: …“ oben am Bildschirm.
+
+Alle Funktionen lassen sich oben in `insta-nur-gefolgt.user.js` im Block `CONFIG` einzeln an- und ausschalten.
 
 ## Dateien
 
 | Datei | Zweck |
 |---|---|
-| `insta-diagnose.user.js` | Diagnose-Skript: beschreibt anonymisiert den Aufbau der Instagram-Webseite |
-| `test/` | Automatische Tests mit nachgebauten Instagram-Seiten (`node test/diagnose.test.js`, benötigt Playwright) |
+| `insta-nur-gefolgt.user.js` | **Filter-Skript** – das, was du im Alltag nutzt |
+| `insta-diagnose.user.js` | Diagnose-Skript: beschreibt anonymisiert den Aufbau der Instagram-Webseite (für Fehlersuche und Anpassungen) |
+| `test/` | Automatische Tests mit nachgebauten Instagram-Seiten (`node test/filter.test.js`, `node test/diagnose.test.js`; benötigt Playwright) |
 
-## Anleitung: Diagnose-Skript
+## Anleitung
 
 ### 1. Userscripts einrichten (einmalig)
 
@@ -25,34 +38,55 @@ Ziel: Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und S
 3. Öffne die iPhone-Einstellungen und gehe zu **Apps → Safari → Erweiterungen → Userscripts**. Schalte die Erweiterung ein.
 4. Lass die Berechtigung für Websites auf **„Fragen“**. Wenn Safari später auf instagram.com oder raw.githubusercontent.com nachfragt, wähle **„Immer erlauben“**.
 
-### 2. Diagnose-Skript installieren
+### 2. Filter-Skript installieren
 
 1. Öffne in Safari den folgenden Link. Du siehst Programmtext.
-   `https://raw.githubusercontent.com/Clerical0931/insta-nur-gefolgt/main/insta-diagnose.user.js`
-2. Tippe in der Adressleiste auf das Symbol für Erweiterungen. Je nach iOS-Version heißt es „AA“, ist ein Puzzleteil oder steckt im „…“-Menü. Wähle dort **Userscripts** und tippe auf **Installieren** (englisch „Install“).
-3. Öffne **instagram.com** in Safari und melde dich an. Am rechten Rand erscheint ein blauer runder Knopf mit 🔍.
-   Falls der Knopf fehlt: Lade die Seite neu und prüfe, ob Userscripts für instagram.com erlaubt ist.
+   `https://raw.githubusercontent.com/Clerical0931/insta-nur-gefolgt/main/insta-nur-gefolgt.user.js`
+2. Tippe in der Adressleiste auf das Symbol für Erweiterungen („AA“, Puzzleteil oder „…“-Menü). Wähle **Userscripts** und tippe auf **Installieren**.
+3. Öffne **instagram.com**. Du solltest direkt im „Gefolgt“-Feed landen.
 
-### 3. Seiten erfassen
+### 3. Im Alltag
 
-So läuft jede Aufgabe ab:
+- **Instagram-App löschen.** Dann öffnen sich Instagram-Links automatisch in Safari, wo das Skript wirkt.
+- **Symbol auf dem Homescreen:** Öffne in Safari `instagram.com`, tippe auf **Teilen** und dann auf **„Zum Home-Bildschirm“**. Falls dort ein Schalter **„Als Web-App öffnen“** erscheint, schalte ihn **aus**. In Web-Apps laufen Safari-Erweiterungen nicht.
+- **Diagnose-Skript:** Das kann installiert bleiben. Den 🔍-Knopf blendest du aus, indem du das Diagnose-Skript im Userscripts-Menü von Safari ausschaltest. Bei Problemen schaltest du es wieder ein.
+
+### 4. Testmodus und Notschalter
+
+Diese Zusätze hängst du an die Adresse in der Safari-Adresszeile an. Sie gelten, bis du den Tab schließt.
+
+| Zusatz | Wirkung |
+|---|---|
+| `?purify=test` | **Testmodus:** Nichts wird versteckt. Was ausgeblendet würde, ist rot gestrichelt markiert. |
+| `?purify=off` | Skript **aus** |
+| `?purify=on` | Wieder **normal** |
+
+Beispiel: `https://www.instagram.com/?variant=following&purify=test`
+
+### 5. Wenn Instagram etwas ändert
+
+Symptome sind zum Beispiel: Wieder auftauchende Reels oder Vorschläge, oder ein Hinweis „Die Umleitung … klappt gerade nicht“.
+
+1. Schalte das Diagnose-Skript ein und erfasse die betroffene Seite mit 🔍.
+2. Kopiere den Bericht und schick ihn an Claude.
+3. Installiere die neue Version über denselben Link wie oben.
+
+## Diagnose-Skript
+
+Installationslink:
+`https://raw.githubusercontent.com/Clerical0931/insta-nur-gefolgt/main/insta-diagnose.user.js`
+
+So läuft eine Erfassung ab:
 
 1. Tippe auf 🔍.
-2. Tippe auf „Schließen“ und geh zu der Seite, die die Aufgabe beschreibt.
+2. Tippe auf „Schließen“ und geh zur beschriebenen Seite.
 3. Tippe wieder auf 🔍.
 4. Tippe bei der Aufgabe auf **Erfassen**.
 
-Ein grüner Haken zeigt, dass die Aufgabe erledigt ist. Die Aufgaben 1 bis 7 sind nötig, 8 und 9 sind freiwillig. Bei jeder Aufgabe steht im Bedienfeld, was zu tun ist.
-
-### 4. Bericht schicken
-
-1. Tippe auf 🔍 und dann auf **Bericht anzeigen**. Du kannst den Bericht durchlesen und auch Zeilen löschen.
-2. Tippe auf **Kopieren**. Füg den Text im Claude-Chat ein.
+Den fertigen Bericht holst du über 🔍 → **Bericht anzeigen** → **Kopieren**.
 
 ## Datenschutz
 
-- Das Skript **verändert nichts** an Instagram und **sendet nichts** irgendwohin.
-- Der Bericht enthält nur den **Aufbau** der Seite, also Links, Knöpfe, Positionen und bekannte Bedienwörter wie „Startseite“, „Folgen“ oder „Gesponsert“.
-- Benutzernamen werden zu `:user`, Beitrags-IDs zu `:id`. Bildunterschriften, Kommentare, Nachrichten und Bilder werden nicht erfasst. Texte erscheinen nur, wenn sie in einer festen Liste bekannter Instagram-Bedienelemente stehen.
-- Die erfassten Daten liegen im Browser-Speicher von instagram.com auf deinem iPhone, bis du auf „Alles löschen“ tippst.
+- Beide Skripte ändern **nur die Anzeige** in Safari. Sie **senden nichts** irgendwohin und stellen keine eigenen Anfragen an Instagram.
+- Das Diagnose-Skript erfasst nur den **Aufbau** der Seite. Benutzernamen werden zu `:user`, Beitrags-IDs zu `:id`. Bildunterschriften, Kommentare, Nachrichten und Bilder werden nicht erfasst.
 - Diagnose-Berichte werden **nicht** in dieses Repository hochgeladen.
