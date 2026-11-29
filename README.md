@@ -14,7 +14,7 @@ Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und Stories
 | Reels | Der Reels-Tab unten ist weg, der Reels-Feed ist gesperrt. Ein Reel, das dir jemand schickt, kannst du ansehen. Weiterwischen zu fremden Reels geht nicht. |
 | Entdecken | Das Suchfeld bleibt, das Raster mit fremden Beiträgen ist ausgeblendet. Suchergebnisse (Konten) bleiben sichtbar. |
 | Hashtag-, Orts- und Stichwortseiten | Gesperrt, weil sie nur aus fremden Beiträgen bestehen. |
-| App-Banner | Instagrams Banner und Knöpfe wie „App verwenden“ oder „App öffnen“ werden ausgeblendet. Außerdem wird das Signal für Safaris eigenen App-Banner („Instagram – Öffnen“ ganz oben) entfernt. In Nachrichten wird nur ein fest stehender Banner entfernt, Nachrichten selbst bleiben unberührt. |
+| App-Banner | Instagrams Banner und Knöpfe wie „App verwenden“ oder „App öffnen“ werden ausgeblendet. In Nachrichten wird nur ein fest stehender Banner entfernt, Nachrichten selbst bleiben unberührt. Banner von Safari bzw. iOS kann das Skript nicht entfernen, siehe „Im Alltag“. |
 | Werbe-Stories | Werden automatisch übersprungen (**experimentell**, noch nicht am echten Instagram geprüft). |
 
 Gesperrte Links zeigen kurz einen Hinweis „Gesperrt: …“ oben am Bildschirm.
@@ -47,7 +47,7 @@ Alle Funktionen lassen sich oben in `insta-nur-gefolgt.user.js` im Block `CONFIG
 
 ### 3. Im Alltag
 
-- **Instagram-App löschen.** Dann öffnen sich Instagram-Links automatisch in Safari, wo das Skript wirkt.
+- **Instagram-App löschen.** Dann öffnen sich Instagram-Links automatisch in Safari, wo das Skript wirkt. Außerdem verschwindet so der Banner „App öffnen“. Den zeigt Safari bzw. iOS selbst an, solange die App installiert ist, und ein Skript kommt an ihn nicht heran (getestet am 29.11.2026).
 - **Symbol auf dem Homescreen:** Öffne in Safari `instagram.com`, tippe auf **Teilen** und dann auf **„Zum Home-Bildschirm“**. Falls dort ein Schalter **„Als Web-App öffnen“** erscheint, schalte ihn **aus**. In Web-Apps laufen Safari-Erweiterungen nicht.
 - **Diagnose-Skript:** Das kann installiert bleiben. Den 🔍-Knopf blendest du aus, indem du das Diagnose-Skript im Userscripts-Menü von Safari ausschaltest. Bei Problemen schaltest du es wieder ein.
 
