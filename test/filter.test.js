@@ -70,8 +70,13 @@ const path_ = (page) => { const u = new URL(page.url()); return u.pathname + u.s
   ok(await display(page, '#sug') === 'none', 'Beitrag „Vorgeschlagen für dich“ ausgeblendet');
   ok(await display(page, '#carousel') === 'none', 'Block „Vorschläge für dich“ ausgeblendet');
   ok(await display(page, '#a1') !== 'none', 'Normaler Beitrag sichtbar (auch mit „Vorgeschlagen“/„Anzeige“ in der Bildunterschrift)');
-  ok(await display(page, '#a2') !== 'none', 'Normaler Beitrag mit Video sichtbar');
+  ok(await display(page, '#a2') !== 'none', 'Normaler Beitrag mit Video sichtbar (auch mit „In der App öffnen“-Link)');
   ok(await display(page, '#appbanner') === 'none', 'Leiste „App verwenden“ ausgeblendet');
+  ok(await display(page, '#inlinebanner') === 'none', 'Banner „Instagram-App öffnen“ im Seiteninhalt ausgeblendet');
+  ok(await page.$eval('#hdrapp', (e) => e.getClientRects().length === 0) && await display(page, '#topbar') !== 'none' &&
+    await page.$eval('#back', (e) => e.getClientRects().length > 0),
+    'Knopf „App öffnen“ in der Kopfzeile ausgeblendet, Kopfzeile bleibt');
+  ok(await page.$$eval('meta[name="apple-itunes-app"]', (m) => m.length) === 0, 'Meta-Tag für Safaris App-Banner entfernt');
   const tabs = await page.$$eval('.row > div', (ds) => ds.map((d) => getComputedStyle(d).display));
   ok(tabs[2] === 'none' && tabs.filter((d) => d === 'none').length === 1, 'Nur der Reels-Tab ist in der unteren Leiste ausgeblendet');
 
@@ -115,7 +120,7 @@ const path_ = (page) => { const u = new URL(page.url()); return u.pathname + u.s
   ok(await display(page, '#shared') !== 'none', 'Geschicktes Reel sichtbar');
   ok(await display(page, '#more') === 'none', 'Fremde Reels dahinter ausgeblendet');
   ok(await page.$eval('#chat', (e) => getComputedStyle(e).overflowY) === 'auto' &&
-    (await page.$$('#chat [data-ing-hidden]')).length === 0, 'Chat selbst bleibt unverändert');
+    (await page.$$('#chat [data-ing-hidden]')).length === 0, 'Chat selbst bleibt unverändert (auch Nachricht „App öffnen?“)');
 
   console.log('Stories');
   await go(page, '/stories/werbefirma/3311/');

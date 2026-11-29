@@ -41,12 +41,18 @@ function article(id, headInner, mediaInner, footInner) {
 const FEED = page(`
   ${BOTTOM_BAR}
   <section>
-    <nav><div><header class="topbar">
+    <nav><div><header class="topbar" id="topbar">
       <a id="back" href="/?variant=home">Zurück</a>
+      <div><div role="button" id="hdrapp"><span>App öffnen</span></div></div>
       <a href="#"><svg aria-label="Startseite"></svg></a>
       <a href="/notifications/"><svg aria-label="Benachrichtigungen"></svg></a>
     </header></div></nav>
-    <main role="main"><div><div><div class="feed">
+    <main role="main">
+    <div id="inlinebanner"><div style="display:flex;height:44px">
+      <div><span>Instagram</span></div>
+      <div role="link" tabindex="0"><span>Instagram-App öffnen</span></div>
+    </div></div>
+    <div><div><div class="feed">
       ${article('a1',
         '<a href="/maxmuster/">maxmuster</a><span>2 Std.</span>',
         '<div style="height:200px"></div>',
@@ -70,12 +76,12 @@ const FEED = page(`
       ${article('a2',
         '<a href="/annaberlin/">annaberlin</a><span>Berlin</span>',
         '<video muted></video>',
-        '<span>Unser Sommer</span>')}
+        '<span>Unser Sommer</span><a href="/p/XYZ/">In der App öffnen</a>')}
     </div></div></div></main>
     <div><div data-visualcompletion="ignore" id="appbanner"><div class="banner"><div>
       <div><button>Schließen</button></div><div><button>App verwenden</button></div>
     </div></div></div></div>
-  </section>`);
+  </section>`, '<meta name="apple-itunes-app" content="app-id=389801252">');
 
 // Wie FEED, aber Instagram „verliert“ ?variant=following (für den Schleifenschutz-Test)
 const FEED_LOOP = FEED.replace('</head>',
@@ -112,6 +118,7 @@ const DM = page(`
   <section>
     <div id="chat" style="height:500px;overflow-y:auto"><div>
       ${Array.from({ length: 30 }, (_, i) => `<div style="height:60px">Nachricht ${i}</div>`).join('')}
+      <div id="dmmsg" style="height:40px"><div role="button"><span>App öffnen?</span></div></div>
       <video id="dmvideo" muted style="width:200px;height:150px;display:block"></video>
     </div></div>
     <div id="overlay" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000">

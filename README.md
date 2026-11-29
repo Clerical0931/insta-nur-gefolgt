@@ -2,7 +2,7 @@
 
 Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und Stories der Konten sieht, denen man folgt.
 
-**Aktueller Stand: Version 1.0.0 des Filter-Skripts.** Grundlage ist der Diagnose-Bericht vom 28.11.2026 (iPhone, Safari, deutsche Oberfläche).
+**Aktueller Stand: Version 1.0.1 des Filter-Skripts.** Grundlage ist der Diagnose-Bericht vom 28.11.2026 (iPhone, Safari, deutsche Oberfläche).
 
 ## Was das Filter-Skript macht
 
@@ -14,7 +14,7 @@ Instagram in Safari auf dem iPhone so nutzen, dass man nur Beiträge und Stories
 | Reels | Der Reels-Tab unten ist weg, der Reels-Feed ist gesperrt. Ein Reel, das dir jemand schickt, kannst du ansehen. Weiterwischen zu fremden Reels geht nicht. |
 | Entdecken | Das Suchfeld bleibt, das Raster mit fremden Beiträgen ist ausgeblendet. Suchergebnisse (Konten) bleiben sichtbar. |
 | Hashtag-, Orts- und Stichwortseiten | Gesperrt, weil sie nur aus fremden Beiträgen bestehen. |
-| Leiste „App verwenden“ | Ausgeblendet. |
+| App-Banner | Instagrams Banner und Knöpfe wie „App verwenden“ oder „App öffnen“ werden ausgeblendet. Außerdem wird das Signal für Safaris eigenen App-Banner („Instagram – Öffnen“ ganz oben) entfernt. In Nachrichten wird nur ein fest stehender Banner entfernt, Nachrichten selbst bleiben unberührt. |
 | Werbe-Stories | Werden automatisch übersprungen (**experimentell**, noch nicht am echten Instagram geprüft). |
 
 Gesperrte Links zeigen kurz einen Hinweis „Gesperrt: …“ oben am Bildschirm.

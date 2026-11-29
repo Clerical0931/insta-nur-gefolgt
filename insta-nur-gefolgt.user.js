@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Insta Nur Gefolgt
 // @namespace    https://github.com/Clerical0931/insta-nur-gefolgt
-// @version      1.0.0
+// @version      1.0.1
 // @description  Instagram in Safari nur mit Beiträgen und Stories von Konten, denen du folgst: „Gefolgt“-Feed als Startseite, kein Reels-Feed, kein Entdecken-Raster, keine Werbung, keine Vorschläge.
 // @match        https://www.instagram.com/*
 // @match        https://instagram.com/*
@@ -28,7 +28,7 @@
   if (window.__ingLoaded) return;
   window.__ingLoaded = true;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
 
   // ------------------------------------------------------------------
   // Einstellungen (true = an, false = aus)
@@ -57,8 +57,11 @@
     'suggested for you', 'vorgeschlagene beiträge', 'suggested posts', 'vorgeschlagene konten',
     'suggested accounts', 'vorgeschlagene reels', 'suggested reels', 'neu für dich', 'new for you'];
   var SUGGEST_PREFIX = ['vorgeschlagen', 'suggested', 'weil du ', 'because you ', 'empfohlen', 'recommended'];
-  var APP_BUTTONS = ['app verwenden', 'use the app', 'app öffnen', 'open app', 'in der app öffnen',
-    'open in app', 'instagram öffnen', 'open instagram', 'app herunterladen', 'get the app'];
+  // Texte von „Nutze die App“-Bannern (Teilwort genügt, z. B. „Instagram-App öffnen“)
+  var APP_PHRASES = ['app verwenden', 'app nutzen', 'app öffnen', 'in app öffnen', 'in der app',
+    'app herunterladen', 'app laden', 'instagram öffnen', 'zur app', 'use the app', 'open app',
+    'open in app', 'open in the app', 'view in app', 'in the app', 'get the app', 'download the app',
+    'open instagram'];
   var NEXT_LABELS = ['weiter', 'next'];
 
   // ------------------------------------------------------------------
@@ -436,15 +439,57 @@
     }
     return null;
   }
+  function isAppText(n) {
+    if (!n || n.length > 40) return false;
+    for (var i = 0; i < APP_PHRASES.length; i++) if (n.indexOf(APP_PHRASES[i]) !== -1) return true;
+    return false;
+  }
+  // Enthält der Bereich Bedienelemente von Instagram, die bleiben müssen?
+  function hasNavigation(el) {
+    return !!el.querySelector('a[href="/"], a[href="/explore/"], a[href="/direct/inbox/"], a[href="/notifications/"], ' +
+      'a[href="/?variant=home"], a[href="/?variant=following"], input, textarea, article, video');
+  }
+  // Nicht fixierte Leiste im Seiteninhalt: flacher, breiter Streifen ohne Navigation
+  function inlineStrip(ctrl) {
+    var best = null;
+    for (var cur = ctrl.parentElement, k = 0; cur && k < 6 && cur !== document.body; cur = cur.parentElement, k++) {
+      if (/^(MAIN|ARTICLE|NAV|HEADER|SECTION)$/.test(cur.tagName) || hasNavigation(cur)) break;
+      var r = cur.getBoundingClientRect();
+      if (r.height > 120) break;
+      if (r.width >= window.innerWidth * 0.8) best = cur;
+    }
+    return best;
+  }
+  function bannerBox(ctrl) {
+    var box = ctrl.closest('[data-visualcompletion="ignore"]');
+    if (box && box.getBoundingClientRect().height <= 250 && !hasNavigation(box)) return box;
+    var fixed = fixedAncestor(ctrl);
+    if (fixed && !hasNavigation(fixed)) return fixed;
+    // In Nachrichten keine Streifen ausblenden (könnte eine Nachricht sein)
+    if (/^\/direct\//.test(location.pathname)) return null;
+    return inlineStrip(ctrl);
+  }
   function hideAppBanner() {
-    each(document.querySelectorAll('button, [role="button"], a'), function (b) {
-      var tc = b.textContent;
-      if (!tc || tc.length > 40 || APP_BUTTONS.indexOf(norm(tc)) === -1) return;
-      if (b.closest('[' + HIDDEN_ATTR + ']')) return;
-      var box = b.closest('[data-visualcompletion="ignore"]');
-      if (!box || box.getBoundingClientRect().height > 250) box = fixedAncestor(b);
+    each(document.querySelectorAll('button, [role="button"], [role="link"], a, span'), function (el) {
+      var tc = el.textContent;
+      if (!tc || tc.length > 40 || !isAppText(norm(tc))) return;
+      if (el.closest('[' + HIDDEN_ATTR + ']') || el.closest('article') || el.closest('[role="textbox"]')) return;
+      var ctrl = el.closest('button, [role="button"], [role="link"], a');
+      if (!ctrl) {
+        // reiner Text ohne Knopf: nur als Teil einer fixierten Leiste ausblenden
+        var f = fixedAncestor(el);
+        if (f && !hasNavigation(f)) hide(f, 'app-banner');
+        return;
+      }
+      var box = bannerBox(ctrl);
       if (box) hide(box, 'app-banner');
+      // Notlösung: nur den Knopf ausblenden – nie in Nachrichten (könnte eine Nachricht sein)
+      else if (!/^\/direct\//.test(location.pathname)) hide(ctrl, 'app-banner');
     });
+  }
+  // Safaris eigener App-Banner („Instagram – Öffnen“ ganz oben) wird über dieses Meta-Tag ausgelöst
+  function removeSmartAppBanner() {
+    each(document.querySelectorAll('meta[name="apple-itunes-app"]'), function (m) { m.remove(); });
   }
 
   // ------------------------------------------------------------------
@@ -513,8 +558,12 @@
     window.addEventListener('popstate', checkUrl);
     checkUrl();
     // Beim Start (document-start) gibt es <html> unter Umständen noch nicht – daher das Dokument selbst beobachten
-    var mo = new MutationObserver(function () { scheduleScan(); });
+    var mo = new MutationObserver(function () {
+      if (CONFIG.hideAppBanner) removeSmartAppBanner(); // sofort, bevor Safari das Meta-Tag auswertet
+      scheduleScan();
+    });
     mo.observe(document, { childList: true, subtree: true });
+    if (CONFIG.hideAppBanner) removeSmartAppBanner();
     setInterval(checkUrl, 250);
     setInterval(function () { scheduleScan(0); }, 1500);
     whenBody(function () {
